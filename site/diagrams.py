@@ -304,42 +304,66 @@ def diagram_lstm():
 
 
 def diagram_attention():
-    """Scaled dot-product attention QKV."""
+    """Scaled dot-product attention: Q, K, V → scores → softmax → ×V → output."""
     inner = ''
-    # Q, K, V boxes
-    boxes = [
-        (80, 'Q', '#6366f1', 'Query'),
-        (200, 'K', '#10b981', 'Key'),
-        (320, 'V', '#f59e0b', 'Value'),
+    # Arrow marker
+    inner += ('<defs><marker id="arrA" markerWidth="10" markerHeight="10" '
+              'refX="9" refY="3" orient="auto">'
+              '<path d="M0,0 L0,6 L9,3 z" fill="#94a3b8"/></marker></defs>')
+    # Q / K / V stack on the left
+    qkv = [
+        (70,  'Q', '#6366f1', 'Query'),
+        (150, 'K', '#10b981', 'Key'),
+        (230, 'V', '#f59e0b', 'Value'),
     ]
-    for x, label, color, name in boxes:
-        inner += f'<rect x="{x-30}" y="50" width="60" height="80" rx="6" fill="{color}" opacity="0.9"/>'
-        inner += f'<text x="{x}" y="95" text-anchor="middle" fill="white" font-size="24" font-weight="bold">{label}</text>'
-        inner += f'<text x="{x}" y="148" text-anchor="middle" fill="#94a3b8" font-size="12">{name}</text>'
-    # Q K^T step
-    inner += '<text x="460" y="60" fill="#f1f5f9" font-size="13" font-weight="bold">Step 1: Q · Kᵀ</text>'
-    inner += '<rect x="440" y="70" width="100" height="60" fill="#334155" stroke="#94a3b8" rx="4"/>'
-    inner += '<text x="490" y="100" text-anchor="middle" fill="#f1f5f9" font-size="12">scores T×T</text>'
-    inner += '<text x="490" y="118" text-anchor="middle" fill="#94a3b8" font-size="11">/ √d_k</text>'
-    # softmax
-    inner += '<text x="460" y="170" fill="#f1f5f9" font-size="13" font-weight="bold">Step 2: softmax</text>'
-    inner += '<rect x="440" y="180" width="100" height="40" fill="#334155" stroke="#6366f1" rx="4"/>'
-    inner += '<text x="490" y="205" text-anchor="middle" fill="#f1f5f9" font-size="12">attention</text>'
-    # Multiply V
-    inner += '<text x="600" y="60" fill="#f1f5f9" font-size="13" font-weight="bold">Step 3: × V</text>'
-    inner += '<rect x="580" y="70" width="100" height="60" fill="#10b981" opacity="0.85" rx="4"/>'
-    inner += '<text x="630" y="100" text-anchor="middle" fill="white" font-size="14" font-weight="bold">output</text>'
-    inner += '<text x="630" y="120" text-anchor="middle" fill="white" font-size="11">T × d_v</text>'
-    # Arrows
-    inner += '''<defs><marker id="arrA" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#94a3b8"/></marker></defs>'''
-    inner += '<line x1="110" y1="90" x2="440" y2="100" stroke="#6366f1" stroke-width="2" marker-end="url(#arrA)"/>'
-    inner += '<line x1="230" y1="90" x2="440" y2="105" stroke="#10b981" stroke-width="2" marker-end="url(#arrA)"/>'
-    inner += '<line x1="490" y1="130" x2="490" y2="178" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrA)"/>'
-    inner += '<line x1="540" y1="200" x2="580" y2="100" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrA)"/>'
-    inner += '<line x1="350" y1="100" x2="580" y2="100" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrA)"/>'
-    # Formula
-    inner += '<text x="360" y="265" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="bold" font-family="monospace">Attention(Q, K, V) = softmax(QKᵀ / √d_k) · V</text>'
-    return _wrap(inner, '0 0 720 295', 'Scaled dot-product attention: Q·Kᵀ → softmax → ×V')
+    for cy, label, color, name in qkv:
+        inner += (f'<rect x="20" y="{cy-25}" width="80" height="50" rx="8" '
+                  f'fill="{color}" opacity="0.92"/>')
+        inner += (f'<text x="60" y="{cy+1}" text-anchor="middle" fill="white" '
+                  f'font-size="22" font-weight="700">{label}</text>')
+        inner += (f'<text x="60" y="{cy+18}" text-anchor="middle" fill="white" '
+                  f'font-size="10" opacity="0.85">{name}</text>')
+    # Step 1: scores = Q·Kᵀ / √d_k
+    inner += '<text x="240" y="35" fill="#cbd5e1" font-size="12" font-weight="600">Step 1</text>'
+    inner += ('<rect x="230" y="45" width="170" height="80" rx="8" '
+              'fill="#1e293b" stroke="#475569" stroke-width="1.5"/>')
+    inner += ('<text x="315" y="78" text-anchor="middle" fill="#f1f5f9" '
+              'font-size="14" font-family="ui-monospace,monospace">Q · Kᵀ / √d_k</text>')
+    inner += ('<text x="315" y="100" text-anchor="middle" fill="#94a3b8" '
+              'font-size="12">scores  (T×T)</text>')
+    # Step 2: softmax
+    inner += '<text x="450" y="35" fill="#cbd5e1" font-size="12" font-weight="600">Step 2</text>'
+    inner += ('<rect x="430" y="45" width="140" height="80" rx="8" '
+              'fill="#1e293b" stroke="#6366f1" stroke-width="1.5"/>')
+    inner += ('<text x="500" y="78" text-anchor="middle" fill="#f1f5f9" '
+              'font-size="14" font-weight="600">softmax</text>')
+    inner += ('<text x="500" y="100" text-anchor="middle" fill="#94a3b8" '
+              'font-size="12">attention  (T×T)</text>')
+    # Step 3: × V → output
+    inner += '<text x="615" y="35" fill="#cbd5e1" font-size="12" font-weight="600">Step 3</text>'
+    inner += ('<rect x="600" y="45" width="140" height="80" rx="8" '
+              'fill="#10b981" opacity="0.88"/>')
+    inner += ('<text x="670" y="80" text-anchor="middle" fill="white" '
+              'font-size="15" font-weight="700">× V → output</text>')
+    inner += ('<text x="670" y="100" text-anchor="middle" fill="white" '
+              'font-size="12" opacity="0.9">T × d_v</text>')
+    # Arrows: Q→scores, K→scores
+    inner += ('<line x1="100" y1="70" x2="228" y2="80" stroke="#6366f1" '
+              'stroke-width="2" marker-end="url(#arrA)"/>')
+    inner += ('<line x1="100" y1="150" x2="228" y2="92" stroke="#10b981" '
+              'stroke-width="2" marker-end="url(#arrA)"/>')
+    # scores → softmax
+    inner += ('<line x1="400" y1="85" x2="428" y2="85" stroke="#94a3b8" '
+              'stroke-width="2" marker-end="url(#arrA)"/>')
+    # softmax → output (top arrow)
+    inner += ('<line x1="570" y1="85" x2="598" y2="85" stroke="#94a3b8" '
+              'stroke-width="2" marker-end="url(#arrA)"/>')
+    # V → output (curved arrow that goes under)
+    inner += ('<path d="M 100 230 C 350 230 500 200 670 130" '
+              'stroke="#f59e0b" stroke-width="2" fill="none" '
+              'stroke-dasharray="4,4" marker-end="url(#arrA)"/>')
+    return _wrap(inner, '0 0 760 260',
+                 'Scaled dot-product attention: Q·Kᵀ → softmax → ×V')
 
 
 def diagram_transformer_block():

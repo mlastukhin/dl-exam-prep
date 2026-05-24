@@ -4,3 +4,24 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+
+# Claude Code workspace
+.claude/
+
+# Obsidian Publish source HTML (download fresh from publish.obsidian.md/cudl2026 to regenerate)
+*Obsidian Publish.html
+
+# Only keep image assets from Obsidian _files directories; ignore CSS/JS/fonts/chrome
+*_files/*.css
+*_files/*.js
+*_files/*.woff
+*_files/*.woff2
+*_files/*.ttf
+*_files/*.otf
+*_files/*.svg
+*_files/*.ico
+*_files/*.json
+*_files/*.html
+*_files/*.txt
+*_files/*.map
+*_files/app*
